@@ -1,102 +1,83 @@
 # Realmguard
 
-A modular, Kingdom Rush–inspired tower defense built on **Python Arcade**. The framework is laid down first so new levels can be "pumped out" on top of it; art and audio are procedurally generated placeholders so the project runs end-to-end on a fresh clone.
+**▶ Play: https://dragonkyro.github.io/tower-defense-game/**
 
-## Features (framework)
+A storybook tower defense. The Gloam is creeping out of the Hollow Wood and the traitor Lamplighter Morvane is snuffing the realm's beacons one by one. Build towers beside the winding roads, lead your heroes, and keep the beacons of Lanternmere burning.
 
-- **4 tower families** (archer, barracks, mage, artillery), each with **3 shared tiers + 4 branching specializations** (tier-4 leaves) — defined as pure data in [src/td_game/data/towers.py](src/td_game/data/towers.py).
-- **Up to 2 heroes** per level with unique skills (two samples included: Knight, Ranger).
-- **Global skills**: Reinforcements and Meteor — both on per-level cooldowns.
-- **Status effects**: poison, burn, slow, stun, armor shred — with per-enemy immunity lists.
-- **Data-driven enemies and waves** — add rows to tables, not new classes.
-- **Event bus** for decoupling achievements / UI / stats from gameplay.
-- **Procedural sprite fallback**: drops real art into `assets/sprites/<category>/<name>.png` to override placeholders, no code changes required.
-- **Scene graph**: main menu → level select → game → pause / game-over.
+It runs in the browser and is drawn entirely in code: every tower, goblin, tree and explosion is procedural Canvas art, and all music and sound is synthesized live. Sign in with Google to keep your campaign in the cloud.
 
-## Setup
+## Features
 
-```bash
-python -m venv .venv
-source .venv/Scripts/activate        # Windows bash; use .venv/bin/activate elsewhere
-pip install -e .
-python realmguard.py
-```
+- **4 tower families × 3 tiers × 4 specialisations.** Militia, Archers, Mages and Artillery each branch into four specialisations: the Longbow Lookout, Volley Nest, Thornweaver Lodge and Ballista Roost for archers, the Archmage Spire, Frostbound Sanctum, Gravewarden Crypt and Prism Observatory for mages, and so on. Every specialisation has two abilities, bought in ranks.
+- **Heroes who grow.** Brenna the Shield-Captain, Wren the Ranger and Oswin the Ember Sage. Move them anywhere, watch them auto-cast their skills, and aim their power. They keep their XP between levels.
+- **Spells:** Starfall rains burning stars on an area, and Muster the Levy calls farmhands to block the road.
+- **A 10-level campaign in themed acts:** the Gnashfang Raids (goblins and orcs), the Drowned Fen (swamp horrors and drowned dead), Fire and Frost (yetis, imps and magma golems), and the finale at the Unlit Spire. Each act ends in a boss.
+- **Classic road-and-pad design:** smooth, windy roads with fixed build spots, call waves early for bonus gold, and earn up to 3 stars per level.
+- **Cloud saves** through Google sign-in (Firestore).
 
-Or, after `pip install -e .`, use the installed console script:
+## How to play
 
-```bash
-realmguard
-```
+- Click a **stone pad** to build. Click a **tower** to upgrade, specialise, buy abilities, move its rally point (militia) or sell it.
+- Click a **hero** (or press 1/2), then click the ground to move them. **E** fires the selected hero's power.
+- Use the spell buttons, or **Q** for Starfall and **W** for the Levy.
+- Click the **horn** at the road's entrance (or press **N**) to call the next wave early for gold.
+- **F** toggles 1×/2× speed, **P** pauses, and **Esc** or right-click cancels.
 
-Or without editable install:
+## Development
 
 ```bash
-pip install -r requirements.txt
-python realmguard.py
+npm install          # then: npm run fix-lock (see CLAUDE.md)
+npm run dev          # http://localhost:5173/tower-defense-game/
+npm run test:run     # sim tests + every level: lint, bot can win, idle loses
+npm run validate     # level linter
+npm run balance      # bot over several seeds per level: win rate + lives
+npm run build
 ```
 
-Requires Python 3.11+.
+Pushing `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. See [CLAUDE.md](CLAUDE.md) for the architecture, [docs/ART.md](docs/ART.md) for the art style and sprite contract, and [docs/STORY.md](docs/STORY.md) for the story bible and level rules.
 
 ## Project layout
 
 ```
-src/td_game/
-  core/         # constants, events, resources (asset loader), game_state, damage
-  graphics/     # animation, anim_controller, procedural sprite generators
-  entities/
-    towers/     # base_tower, targeting, upgrade_tree, 4 tower families, factory
-    enemies/    # base_enemy, path_follower, enemy factory
-    units/      # base_unit, soldier (barracks), reinforcement
-    heroes/     # base_hero + sample heroes (knight, ranger)
-    projectiles/
-  skills/       # base_skill, reinforcements, meteor, hero skills
-  effects/      # poison, burn, slow, stun, armor_shred
-  world/        # tile, path, map, wave, level
-  systems/      # wave_manager, spawner, combat, economy, command, collision
-  scenes/       # main_menu, level_select, game_scene, pause_menu, game_over
-  ui/           # hud, tower_menu, button, health_bar
-  data/         # towers.py, enemies.py, heroes.py, effects.py
-    levels/     # Python modules, one per level, registered in __init__.py
-assets/         # Drop-in art overrides (preferred when present)
-generated_sprites/   # Procedural sprite cache (gitignored)
+src/
+  game/            pure simulation (no DOM): data tables, spline paths, sim/, validate, bot, tests
+    data/          towers.ts, enemies.ts, heroes.ts
+    sim/           state, world (commands + waves), combat, enemies, units, towers, projectiles
+  levels/          l01–l10 + index (LEVELS, ACTS)
+  render/          sprites (cache), terrain baker, renderer, fx, gallery
+    art/           kit + palette + painters: enemies/ units/ towers/ decor/ icons/ fx/ common/
+  ui/              App, screens/ (title, campaign map, briefing, results), battle/ (controller, HUD, ring menu), shared/
+  store/           flow (screens), saveStore (synced), prefsStore (device), storage
+  net/             Firebase config + cloud sync
+  audio/           sfx + music synthesis
+docs/              ART.md, STORY.md
+scripts/           drive.mjs (headless screenshots), validate.ts, balance.ts, vite.nohmr.mjs, fix-lockfile.mjs
+firestore.rules    the shared project's full rule set (+ realmguard block)
 ```
 
-See [CLAUDE.md](CLAUDE.md) for an architecture contract geared at contributors and Claude-assisted sessions.
+## To-do
 
-## Controls
-
-- **Left-click** a build spot to open the tower build menu; click a family to build it.
-- **Left-click** an existing tower to open its upgrade / sell menu.
-- **Right-click** on the ground to rally your hero to that point.
-- **Bottom HUD** shows gold, lives, current wave, and skill buttons (Reinforcements, Meteor).
-- Skills that need a target (Reinforcements point, Meteor area) open a "click where to target" mode on button press.
-
-## How to add a new level
-
-The whole process lives under `src/td_game/data/levels/`.
-
-1. Copy `level_01.py` to `level_02.py`.
-2. Edit:
-   - `id`, `display_name`, `description`
-   - carve a new path via grid cells and call `_tile_center` for each
-   - place `BuildSpot`s next to it
-   - define waves with `SpawnOrder` entries (enemy id, count, interval, optional delay & path_id)
-3. In `src/td_game/data/levels/__init__.py`, import your `LEVEL_02` and add it to the `LEVELS` dict.
-4. Run — it'll show up in the Level Select view.
-
-To add a **new enemy**, add a row to [src/td_game/data/enemies.py](src/td_game/data/enemies.py) (id, hp, speed, armor, immunities, sprite name). A matching `<sprite>.png` under `assets/sprites/enemies/` will be used if present; otherwise the procedural generator will handle it.
-
-To add a **new tower specialization**, add an entry to the appropriate `UpgradeTree.specializations` dict in [src/td_game/data/towers.py](src/td_game/data/towers.py). No class changes needed for stat-only specs; for behavior differences, extend `perform_attack` on the tower subclass.
-
-## Roadmap
-
-Framework seams already in place, implementations stubbed or partial:
-- Save / unlock persistence ([save_manager.py](src/td_game/core/save_manager.py))
-- Heroic / Iron challenge modes (level tags)
-- Boss mechanics (BaseEnemy subclass hook)
-- Dual-faction towers (Alliance style) — fits the existing factory
-- Encore mode, gem economy (Vengeance-style), random prizes
-
-## License
-
-MIT (see pyproject.toml).
+- [x] Port from Python/Arcade to TypeScript + Canvas (web)
+- [x] Spline roads, fixed build spots, KR-style ring menus
+- [x] 4 families × 3 tiers × 4 specialisations, 2 abilities each
+- [x] 3 heroes with skills and powers, persistent XP; 2 spells
+- [x] Themed acts with bosses (Grubnak, Mother Murk, Pyrrhax, Morvane)
+- [x] Campaign map, briefings with story dialogue, stars
+- [x] Local saves + Firestore cloud sync code
+- [x] GitHub Pages workflow
+- [ ] **Deploy `firestore.rules`** with the `realmguard` block (shared project; sync the other repos' copies first)
+- [ ] Enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and push `main`
+- [ ] Playtest and tune every level by hand (the bot only checks winnable vs. unwinnable)
+- [ ] Boss fights: minions out-run their boss and soak tower fire; consider target priority, slower summons or a little less boss HP
+- [ ] Give l10 its own road shape (it currently mirrors l09's figure-eight, the only shape the bot could reliably beat Morvane on)
+- [ ] Biome-aware decor variants (no mossy boulders on snow or lava maps); a goblin-camp banner
+- [ ] Barrels and catapults that turn toward their target (only crews mirror today)
+- [ ] Trim the first load (~330 KB gzipped): lazy-load the battle art after the title screen
+- [ ] Heroic / Iron challenge modes per level (KR-style replay value)
+- [ ] Star-funded upgrade tree (spend campaign stars on permanent bonuses)
+- [ ] Bestiary / encyclopedia screen (the save already tracks enemies met)
+- [ ] More heroes (and a hero roster screen with skill upgrades)
+- [ ] Touch polish for phones and tablets (long-press info, larger ring on small screens)
+- [ ] Tower targeting priority (first / strongest / closest)
+- [ ] Achievements
+- [ ] More spells (unlockable)
