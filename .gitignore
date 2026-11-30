@@ -1,49 +1,15 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.egg
-*.egg-info/
-build/
-dist/
-wheels/
-pip-wheel-metadata/
-
-# Virtual envs
-.venv/
-venv/
-env/
-ENV/
-
-# Tooling caches
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.tox/
-.coverage
-.coverage.*
-htmlcov/
-.cache/
-
-# IDE / editor
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
+node_modules
+dist
+.vite
+.firebase
+coverage
 *.log
+.DS_Store
+.env
+.claude/settings.local.json
 
-# Procedurally generated asset caches (regenerated on run).
-# Live under assets/ alongside shipped content but never committed.
-assets/generated_sprites/
-assets/generated_audio/
-# Old top-level cache locations (kept in gitignore so any leftover from
-# pre-move checkouts stays untracked).
-generated_sprites/
-generated_audio/
+# Local dev secrets — must NEVER be committed.
+secrets.local.json
+
+# Local screenshots from scripts/drive.mjs
+playtests/

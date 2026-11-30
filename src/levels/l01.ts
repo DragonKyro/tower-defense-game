@@ -1,0 +1,90 @@
+import type { LevelDef } from '@/game/types';
+
+// Millbrook Crossing — the tutorial. One road, one bridge, gentle waves.
+export const L01: LevelDef = {
+  id: 'l01',
+  index: 1,
+  name: 'Millbrook Crossing',
+  subtitle: 'The first beacon',
+  biome: 'meadow',
+  map: [0.18, 0.62],
+  gold: 300,
+  lives: 20,
+  maxTier: 2,
+  paths: [
+    {
+      points: [
+        [-40, 232], [110, 238], [235, 292], [320, 392], [440, 452], [570, 432], [672, 340],
+        [790, 282], [905, 318], [985, 418], [1085, 482], [1190, 470], [1330, 452],
+      ],
+    },
+  ],
+  spots: [
+    [186, 340], [334, 288], [452, 360], [462, 548], [702, 444], [744, 204],
+    [874, 410], [1004, 316], [1110, 582], [1166, 380],
+  ],
+  hero: [610, 470],
+  terrain: {
+    rivers: [{ points: [[640, -40], [612, 160], [566, 330], [560, 470], [610, 640], [650, 770]], width: 66 }],
+    decor: [
+      { kind: 'bridge', x: 568, y: 438, r: -0.28, s: 1.05 },
+      { kind: 'beacon', x: 1228, y: 380, s: 1.1 },
+      { kind: 'castle', x: 1220, y: 300, s: 0.9 },
+      { kind: 'windmill', x: 470, y: 150, s: 1 },
+      { kind: 'house', x: 380, y: 170, s: 0.9 },
+      { kind: 'house', x: 760, y: 560, s: 0.85, flip: true },
+      { kind: 'barn', x: 860, y: 600, s: 0.9 },
+      { kind: 'haystack', x: 930, y: 640, s: 0.9 },
+      { kind: 'haystack', x: 975, y: 660, s: 0.7 },
+      { kind: 'fence', x: 300, y: 560, r: 0 },
+      { kind: 'fence', x: 352, y: 566, r: 0.1 },
+      { kind: 'well', x: 300, y: 196, s: 0.9 },
+      { kind: 'cart', x: 820, y: 170, s: 0.9 },
+      { kind: 'reeds', x: 600, y: 250 },
+      { kind: 'reeds', x: 540, y: 560 },
+      { kind: 'reeds', x: 620, y: 600 },
+      { kind: 'lilypad', x: 588, y: 520 },
+      { kind: 'lilypad', x: 600, y: 200 },
+      { kind: 'boulder', x: 70, y: 420, s: 1.1 },
+      { kind: 'boulder', x: 1030, y: 160, s: 0.9 },
+      { kind: 'banner', x: 60, y: 170 },
+      { kind: 'banner', x: 64, y: 300 },
+    ],
+    scatter: [
+      { kind: 'oak', count: 16, area: [0, 0, 1280, 130], s: [0.9, 1.25] },
+      { kind: 'pine', count: 6, area: [0, 0, 1280, 120], s: [0.9, 1.2] },
+      { kind: 'oak', count: 12, area: [0, 620, 1280, 720], s: [0.9, 1.3] },
+      { kind: 'birch', count: 5, area: [900, 120, 1280, 260], s: [0.8, 1.05] },
+      { kind: 'bush', count: 22 },
+      { kind: 'flowers', count: 40 },
+      { kind: 'rock', count: 12 },
+      { kind: 'mushrooms', count: 6 },
+    ],
+  },
+  waves: [
+    { groups: [{ enemy: 'gnasher', count: 10, every: 1.1 }] },
+    { groups: [{ enemy: 'gnasher', count: 12, every: 0.9 }, { enemy: 'raider', count: 2, every: 3, at: 6 }] },
+    { groups: [{ enemy: 'gnasher', count: 10, every: 0.8 }, { enemy: 'raider', count: 4, every: 2.4, at: 4 }] },
+    { groups: [{ enemy: 'hound', count: 4, every: 1.6 }, { enemy: 'gnasher', count: 12, every: 0.7, at: 3 }] },
+    { groups: [{ enemy: 'raider', count: 7, every: 1.8 }, { enemy: 'gnasher', count: 14, every: 0.6, at: 2 }] },
+    {
+      groups: [
+        { enemy: 'gnasher', count: 18, every: 0.55, at: 0 },
+        { enemy: 'raider', count: 8, every: 1.5, at: 3 },
+        { enemy: 'hound', count: 5, every: 1.2, at: 10 },
+      ],
+    },
+  ],
+  intro: [
+    { who: 'hadrick', text: 'So you’re the new Warden. Good timing. Gnashfang goblins were seen fording the Millbrook at dawn.' },
+    { who: 'pip', text: 'They want the beacon, sir! If it goes dark, the Gloam rolls in right behind it.' },
+    { who: 'hadrick', text: 'Then they don’t get the beacon. Build on the stone pads by the road. Archers for picking off runners, Militia to hold the bridge.' },
+    { who: 'brenna', text: 'And me to stand in the middle of it. Point me somewhere and I’ll go.' },
+  ],
+  outro: [
+    { who: 'pip', text: 'The Millbrook beacon is still burning! Look at it go!' },
+    { who: 'hadrick', text: 'Gnashfang don’t raid this far west on their own. Someone is pointing them at our lanterns.' },
+  ],
+  tips: ['Click a stone pad to build. Click a tower to upgrade it.', 'Select a hero, then click the ground to move them.', 'Press the horn at the road’s edge to call the next wave early for bonus gold.'],
+  newEnemies: ['gnasher', 'raider', 'hound'],
+};
